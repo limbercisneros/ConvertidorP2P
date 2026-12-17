@@ -110,4 +110,57 @@
         </div>
     </form>
 </div>
+{# Contenedor de ajustes #}
+<div id="ajustes" class="card-ajustes off">
+    <div class="card-titles">
+        <h1>Ajustes</h1>
+    </div>
+    <div class="ajustes-body">
+        <div class="ajuste-fila">
+            <div class="ajuste-texto">
+                <p class="ajuste-titulo">Llamadas API cada 30s</p>
+                <p class="ajuste-subtitulo">Estado global compartido</p>
+            </div>
+            <label class="switch-control" for="toggle-auto-api">
+                <input id="toggle-auto-api" type="checkbox" onchange="CambiarEstadoApi(this.checked)">
+                <span class="switch-slider"></span>
+            </label>
+        </div>
+
+        <div class="ajuste-fila">
+            <div class="ajuste-texto">
+                <p class="ajuste-titulo">Auto-apagado</p>
+                <p class="ajuste-subtitulo">Por inactividad</p>
+            </div>
+            <select id="select-auto-apagado" onchange="CambiarTiempoAutoApagado(this.value)">
+                <option value="300">5 min</option>
+                <option value="600" selected>10 min</option>
+                <option value="900">15 min</option>
+                <option value="1800">30 min</option>
+            </select>
+        </div>
+
+        <div class="card-input-result ajustes-estado">
+            <div class="ajuste-info-linea">
+                <span>Estado:</span>
+                <span id="estado-api-texto" class="estado-badge off-badge">Pausado</span>
+            </div>
+            <div class="ajuste-info-linea">
+                <span>Auto-apagado:</span>
+                <span id="estado-auto-apagado">--:--</span>
+            </div>
+            <div class="ajuste-info-linea">
+                <span>Última act.:</span>
+                <span id="estado-ultima-act">Sin datos</span>
+            </div>
+            <div class="ajuste-info-linea">
+                <span>Divisas en memoria:</span>
+                <span id="estado-fiats-cache">0 / 7</span>
+            </div>
+            <button id="btn-actualizar-ahora" type="button" class="btn-actualizar-ahora" onclick="ActualizarAhora()">
+                Actualizar ahora
+            </button>
+        </div>
+    </div>
+</div>
 {% endblock %}

@@ -6,9 +6,19 @@ const SelectFiatUsdt = document.getElementById('select-fiat-usdt-a');
 
 const CardConvertidor = document.getElementById('convertidor');
 const CardUsdt = document.getElementById('usdt');
+const CardAjustes = document.getElementById('ajustes');
 
 const BtnNav1 = document.getElementById('btn-nav-1');
 const BtnNav2 = document.getElementById('btn-nav-2');
+const BtnNav3 = document.getElementById('btn-nav-3');
+
+const ToggleAutoApi = document.getElementById('toggle-auto-api');
+const SelectAutoApagado = document.getElementById('select-auto-apagado');
+const EstadoApiTexto = document.getElementById('estado-api-texto');
+const EstadoAutoApagado = document.getElementById('estado-auto-apagado');
+const EstadoUltimaAct = document.getElementById('estado-ultima-act');
+const EstadoFiatsCache = document.getElementById('estado-fiats-cache');
+const BtnActualizarAhora = document.getElementById('btn-actualizar-ahora');
 
 
 const BtnCompra = document.getElementById('btn-usdt-compra');
@@ -55,6 +65,9 @@ document.addEventListener(
         check();
         BtnNav('1');
         BtnUsdtPor('fiat');
+        CargarEstadoAjustes();
+        setInterval(CargarEstadoAjustes, 5000);
+        setInterval(ActualizarContadoresAjustes, 1000);
     }
 );
 
@@ -66,22 +79,27 @@ function IntercambiarSelect() {
     check()
     Convertidor();
 }
-/* Cambia las tarjetas del convertidor o usdt y los botones de nav*/
+/* Cambia las tarjetas del convertidor, usdt o ajustes y los botones de nav*/
 function BtnNav(v) {
     /* const CristalBtn = document.querySelector('.btn-usdt.on'); */
+    CardConvertidor.classList.add('off');
+    CardUsdt.classList.add('off');
+    CardAjustes.classList.add('off');
+    BtnNav1.classList.remove('on');
+    BtnNav2.classList.remove('on');
+    BtnNav3.classList.remove('on');
+
     if (v === '1') {
         CardConvertidor.classList.remove('off');
-        CardUsdt.classList.add('off');
         BtnNav1.classList.add('on');
-        BtnNav2.classList.remove('on');
-        /* moverbtn(CristalBtn); */
-    } else {
+    } else if (v === '2') {
         CardUsdt.classList.remove('off');
-        CardConvertidor.classList.add('off');
         BtnNav2.classList.add('on');
-        BtnNav1.classList.remove('on');
-        /* moverbtn(CristalBtn); */
         ActualizarBtnPorFiat();
+    } else {
+        CardAjustes.classList.remove('off');
+        BtnNav3.classList.add('on');
+        CargarEstadoAjustes();
     }
 }
 
@@ -289,6 +307,157 @@ function alerta(a, b) {
         t2.textContent = 'Min - Max';
     }
     return false;
+}
+
+/* Estado global de ajustes (compartido entre todos los usuarios) */
+let estadoAjustesLocal = {
+    activo: false,
+    segundos_restantes: null,
+    ultima_actualizacion: 0,
+    actualizando: false,
+    motivo_apagado: null,
+    fiats_cacheados: 0,
+    total_fiats: 7,
+    tiempo_auto_apagado: 600,
+    ultima_sincronizacion_ms: 0
+};
+
+function FormatearSegundos(seg) {
+    if (seg === null || seg === undefined || seg < 0) return '--:--';
+    const m = Math.floor(seg / 60);
+    const s = Math.floor(seg % 60);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function FormatearTiempoTranscurrido(timestampSeg) {
+    if (!timestampSeg || timestampSeg <= 0) return 'Sin datos';
+    const diff = Math.max(0, Math.floor((Date.now() / 1000) - timestampSeg));
+    if (diff < 60) return `Hace ${diff}s`;
+    const mins = Math.floor(diff / 60);
+    if (mins < 60) return `Hace ${mins} min`;
+    const hrs = Math.floor(mins / 60);
+    return `Hace ${hrs} h`;
+}
+
+function RenderizarAjustes(data) {
+    if (!data || !data.success) return;
+
+    estadoAjustesLocal = {
+        ...data,
+        ultima_sincronizacion_ms: Date.now()
+    };
+
+    if (ToggleAutoApi) {
+        ToggleAutoApi.checked = Boolean(data.activo);
+    }
+
+    if (SelectAutoApagado && data.tiempo_auto_apagado) {
+        SelectAutoApagado.value = String(data.tiempo_auto_apagado);
+    }
+
+    if (EstadoApiTexto) {
+        EstadoApiTexto.classList.remove('on-badge', 'off-badge', 'auto-badge');
+        if (data.activo) {
+            EstadoApiTexto.textContent = `Activo (${data.intervalo}s)`;
+            EstadoApiTexto.classList.add('on-badge');
+        } else if (data.motivo_apagado === 'inactividad') {
+            EstadoApiTexto.textContent = 'Auto-apagado';
+            EstadoApiTexto.classList.add('auto-badge');
+        } else {
+            EstadoApiTexto.textContent = 'Pausado';
+            EstadoApiTexto.classList.add('off-badge');
+        }
+    }
+
+    if (EstadoFiatsCache) {
+        EstadoFiatsCache.textContent = `${data.fiats_cacheados} / ${data.total_fiats}`;
+    }
+
+    if (BtnActualizarAhora) {
+        BtnActualizarAhora.disabled = Boolean(data.actualizando);
+        BtnActualizarAhora.textContent = data.actualizando ? 'Actualizando...' : 'Actualizar ahora';
+    }
+
+    ActualizarContadoresAjustes();
+}
+
+function ActualizarContadoresAjustes() {
+    if (EstadoAutoApagado) {
+        if (estadoAjustesLocal.activo && estadoAjustesLocal.segundos_restantes !== null) {
+            const transcurrido = Math.floor((Date.now() - estadoAjustesLocal.ultima_sincronizacion_ms) / 1000);
+            const restante = Math.max(0, estadoAjustesLocal.segundos_restantes - transcurrido);
+            EstadoAutoApagado.textContent = FormatearSegundos(restante);
+        } else {
+            EstadoAutoApagado.textContent = '--:--';
+        }
+    }
+
+    if (EstadoUltimaAct) {
+        EstadoUltimaAct.textContent = FormatearTiempoTranscurrido(estadoAjustesLocal.ultima_actualizacion);
+    }
+}
+
+async function CargarEstadoAjustes() {
+    try {
+        const res = await fetch('/ajustes');
+        const data = await res.json();
+        RenderizarAjustes(data);
+    } catch (e) {
+        console.error('Error al cargar ajustes:', e);
+    }
+}
+
+async function CambiarEstadoApi(activo) {
+    try {
+        const res = await fetch('/ajustes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ activo: Boolean(activo) })
+        });
+        const data = await res.json();
+        RenderizarAjustes(data);
+        if (data.activo) {
+            setTimeout(CargarEstadoAjustes, 1500);
+        }
+    } catch (e) {
+        console.error('Error al cambiar estado API:', e);
+        CargarEstadoAjustes();
+    }
+}
+
+async function CambiarTiempoAutoApagado(segundos) {
+    try {
+        const res = await fetch('/ajustes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tiempo_auto_apagado: Number(segundos) })
+        });
+        const data = await res.json();
+        RenderizarAjustes(data);
+    } catch (e) {
+        console.error('Error al cambiar tiempo de auto-apagado:', e);
+    }
+}
+
+async function ActualizarAhora() {
+    try {
+        if (BtnActualizarAhora) {
+            BtnActualizarAhora.disabled = true;
+            BtnActualizarAhora.textContent = 'Actualizando...';
+        }
+        const res = await fetch('/ajustes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ accion: 'actualizar_ahora' })
+        });
+        const data = await res.json();
+        RenderizarAjustes(data);
+        setTimeout(CargarEstadoAjustes, 1500);
+        setTimeout(CargarEstadoAjustes, 3500);
+    } catch (e) {
+        console.error('Error al actualizar precios:', e);
+        CargarEstadoAjustes();
+    }
 }
 /* function moverbtn(boton) {
     const indicador = boton.parentElement.querySelector('.btn-on');

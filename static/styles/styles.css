@@ -59,8 +59,9 @@ div:focus {
 }
 
 .nav-btns {
+    position: relative;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     padding: 0;
     gap: 0;
     border-radius: 28px;
@@ -109,7 +110,8 @@ div:focus {
 /* Tarjetas principales de convertir y usdt */
 
 .card-convertidor,
-.card-usdt {
+.card-usdt,
+.card-ajustes {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -426,10 +428,155 @@ form {
     border: 2px solid rgba(219, 14, 202, 0);
 }
 
+/* Tarjeta de Ajustes */
+.ajustes-body {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4% 5% 6% 5%;
+}
+
+.ajuste-fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.ajuste-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ajuste-titulo {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.ajuste-subtitulo {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.switch-control {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 25px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.switch-control input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+}
+
+.switch-slider {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 25px;
+    transition: all 0.25s ease;
+}
+
+.switch-slider::before {
+    content: "";
+    position: absolute;
+    height: 19px;
+    width: 19px;
+    left: 2px;
+    top: 2px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.85);
+    transition: transform 0.25s ease, background-color 0.25s ease;
+}
+
+.switch-control input:checked + .switch-slider {
+    background-color: rgba(255, 166, 0, 0.45);
+    border-color: rgba(255, 166, 0, 0.9);
+}
+
+.switch-control input:checked + .switch-slider::before {
+    transform: translateX(21px);
+    background-color: #ffffff;
+}
+
+.ajustes-estado {
+    gap: 6px;
+    padding: 8px 10px;
+}
+
+.ajuste-info-linea {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.estado-badge {
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+}
+
+.estado-badge.on-badge {
+    color: #b7ffca;
+    background-color: rgba(46, 204, 113, 0.2);
+    border: 1px solid rgba(46, 204, 113, 0.45);
+}
+
+.estado-badge.off-badge {
+    color: rgba(255, 255, 255, 0.75);
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.estado-badge.auto-badge {
+    color: #ffd38a;
+    background-color: rgba(255, 166, 0, 0.2);
+    border: 1px solid rgba(255, 166, 0, 0.5);
+}
+
+.btn-actualizar-ahora {
+    margin-top: 4px;
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-actualizar-ahora:hover:not(:disabled) {
+    background-color: rgba(255, 166, 0, 0.35);
+    border-color: rgba(255, 166, 0, 0.8);
+}
+
+.btn-actualizar-ahora:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
 @media (max-width: 2200px) {
 
     .card-convertidor,
-    .card-usdt {
+    .card-usdt,
+    .card-ajustes {
         width: 312px;
         height: 310px;
     }
@@ -438,7 +585,8 @@ form {
 @media (max-width: 1400px) {
 
     .card-convertidor,
-    .card-usdt {
+    .card-usdt,
+    .card-ajustes {
         width: 340px;
         height: 333px;
     }
@@ -447,7 +595,8 @@ form {
 @media (max-width: 600px) {
 
     .card-convertidor,
-    .card-usdt {
+    .card-usdt,
+    .card-ajustes {
         width: 300px;
         height: 320px;
     }
@@ -456,7 +605,8 @@ form {
 @media (max-width: 539px) {
 
     .card-convertidor,
-    .card-usdt {
+    .card-usdt,
+    .card-ajustes {
         width: 290px;
         height: 330px;
     }
