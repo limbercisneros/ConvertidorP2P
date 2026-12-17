@@ -57,4 +57,3 @@ gunicorn -w 1 --threads 4 app:app
 - La aplicación no ejecuta operaciones reales de compra o venta ni se conecta a cuentas de Binance.
 - Los resultados son estimaciones basadas en los anuncios públicos disponibles al momento de la consulta y utilizan comisiones fijas de referencia (`0.07` en USDT y `0.14` en conversión fíat a fíat).
 - Al almacenarse en memoria, los precios en caché y el estado de ajustes se reinician si el servidor se detiene o reinicia.
-
