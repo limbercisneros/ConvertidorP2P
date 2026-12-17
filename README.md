@@ -2,6 +2,7 @@
 
 Aplicación web desarrollada con Python y Flask para estimar conversiones entre monedas fíat y cálculos de compra/venta de USDT utilizando precios en tiempo real del mercado P2P de Binance.
 
+Repositorio: [limbercisneros/ConvertidorP2P](https://github.com/limbercisneros/ConvertidorP2P)
 Video Demo (CS50x): [Ver Video](https://youtu.be/Fg7LUde0xG4)
 
 ## Características
@@ -16,8 +17,8 @@ Video Demo (CS50x): [Ver Video](https://youtu.be/Fg7LUde0xG4)
 1. Clonar el repositorio y entrar al directorio del proyecto:
 
 ```bash
-git clone <url-del-repositorio>
-cd cs50x-Final
+git clone https://github.com/limbercisneros/ConvertidorP2P.git
+cd ConvertidorP2P
 ```
 
 2. Crear y activar un entorno virtual e instalar las dependencias:

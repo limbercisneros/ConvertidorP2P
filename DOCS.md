@@ -1,6 +1,6 @@
 # Documentación técnica
 
-Detalles técnicos de arquitectura, estructura, rutas y despliegue de **Convertidor P2P**.
+Detalles técnicos de arquitectura, estructura, rutas y despliegue de [Convertidor P2P](https://github.com/limbercisneros/ConvertidorP2P). Para la guía rápida de instalación, ver [README.md](README.md).
 
 ## Tecnologías
 
@@ -10,7 +10,7 @@ Detalles técnicos de arquitectura, estructura, rutas y despliegue de **Converti
 ## Estructura del proyecto
 
 ```text
-cs50x-Final/
+ConvertidorP2P/
 ├── app.py                  # Servidor Flask, rutas, caché global e hilo de actualización
 ├── confi.py                # Consulta a la API de Binance P2P y cálculos monetarios
 ├── requirements.txt        # Dependencias del proyecto
