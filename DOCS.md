@@ -58,6 +58,3 @@ gunicorn -w 1 --threads 4 app:app
 - Los resultados son estimaciones basadas en los anuncios públicos disponibles al momento de la consulta y utilizan comisiones fijas de referencia (`0.07` en USDT y `0.14` en conversión fíat a fíat).
 - Al almacenarse en memoria, los precios en caché y el estado de ajustes se reinician si el servidor se detiene o reinicia.
 
-### Uso de herramientas de IA
-
-Durante el desarrollo del proyecto se utilizaron herramientas de IA (Gemini y ChatGPT) como apoyo para consultas sobre la estructura de peticiones a la API, propiedades CSS y controladores de interacción en JavaScript.
