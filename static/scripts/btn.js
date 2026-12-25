@@ -23,12 +23,37 @@ function crearSliderBotones(
     if (!indicador || botones.length === 0) return;
 
     let botonActivoActual = null;
+    let botonInicialArrastre = null;
     let arrastrando = false;
     let seMovio = false;
+    let omitirProximoClick = null;
+    let timerOmitirClick = null;
+    let ultimoEventoTactil = 0;
+
+    const limpiarOmitirClick = () => {
+        omitirProximoClick = null;
+        if (timerOmitirClick) {
+            clearTimeout(timerOmitirClick);
+            timerOmitirClick = null;
+        }
+    };
+
+    contenedor.addEventListener(
+        'click',
+        e => {
+            const boton = e.target.closest(selectorBotones);
+            if (boton && boton === omitirProximoClick) {
+                e.stopPropagation();
+                e.preventDefault();
+                limpiarOmitirClick();
+            }
+        },
+        true
+    );
 
 
     // --------------------------------------------------
-    // MOVER INDICADOR
+    // MOVER INDICADOR Y RESALTAR BOTÓN
     // --------------------------------------------------
 
     function moverIndicadorA(boton, escala = escalaNormal) {
@@ -40,6 +65,19 @@ function crearSliderBotones(
         indicador.style.width = `${ancho}px`;
         indicador.style.transform =
             `translateX(${izquierda}px) scale(${escala})`;
+    }
+
+    function resaltarBotonArrastre(boton) {
+        botones.forEach(b => {
+            b.classList.toggle('activo-arrastre', b === boton);
+        });
+    }
+
+    function limpiarArrastre() {
+        contenedor.classList.remove('arrastrando');
+        botones.forEach(b => {
+            b.classList.remove('activo-arrastre');
+        });
     }
 
 
@@ -103,12 +141,24 @@ function crearSliderBotones(
         });
 
 
-        const iniciarArrastre = () => {
+        const iniciarArrastre = (e) => {
+            if (e.type === 'touchstart') {
+                ultimoEventoTactil = Date.now();
+            } else if (e.type === 'mousedown') {
+                if (e.button !== 0 || Date.now() - ultimoEventoTactil < 500) {
+                    return;
+                }
+            }
 
+            limpiarOmitirClick();
             arrastrando = true;
             seMovio = false;
 
+            botonInicialArrastre = boton;
             botonActivoActual = boton;
+
+            contenedor.classList.add('arrastrando');
+            resaltarBotonArrastre(boton);
 
             moverIndicadorA(
                 boton,
@@ -134,31 +184,46 @@ function crearSliderBotones(
     // DETECTAR BOTÓN DEBAJO DEL CURSOR
     // --------------------------------------------------
 
+    const obtenerBotonPorPosicion = (clientX) => {
+        const rectContenedor = contenedor.getBoundingClientRect();
+        const primero = botones[0];
+        const ultimo = botones[botones.length - 1];
+
+        const minX = primero.offsetLeft;
+        const maxX = ultimo.offsetLeft + ultimo.offsetWidth - 1;
+        const xRelativo = Math.min(
+            Math.max(clientX - rectContenedor.left, minX),
+            maxX
+        );
+
+        for (const boton of botones) {
+            const inicio = boton.offsetLeft;
+            const fin = inicio + boton.offsetWidth;
+
+            if (xRelativo >= inicio && xRelativo <= fin) {
+                return boton;
+            }
+        }
+
+        return null;
+    };
+
     const manejarMovimiento = (clientX) => {
 
         if (!arrastrando) return;
 
-        botones.forEach(boton => {
+        const boton = obtenerBotonPorPosicion(clientX);
+        if (!boton || boton === botonActivoActual) return;
 
-            const rect = boton.getBoundingClientRect();
+        seMovio = true;
+        botonActivoActual = boton;
 
-            if (
-                clientX >= rect.left &&
-                clientX <= rect.right
-            ) {
+        resaltarBotonArrastre(boton);
 
-                if (botonActivoActual !== boton) {
-                    seMovio = true;
-                }
-
-                botonActivoActual = boton;
-
-                moverIndicadorA(
-                    boton,
-                    escalaPresionado
-                );
-            }
-        });
+        moverIndicadorA(
+            boton,
+            escalaPresionado
+        );
     };
 
 
@@ -195,25 +260,48 @@ function crearSliderBotones(
 
         arrastrando = false;
 
-        if (!botonActivoActual) return;
+        const boton = botonActivoActual;
+        const cambioDeBoton =
+            seMovio &&
+            boton &&
+            boton !== botonInicialArrastre;
 
+        if (boton) {
+            // Volvemos a escala normal
+            moverIndicadorA(
+                boton,
+                escalaNormal
+            );
 
-        // Volvemos a escala normal
-        moverIndicadorA(
-            botonActivoActual,
-            escalaNormal
-        );
+            if (cambioDeBoton || !boton.classList.contains('on')) {
+                if (typeof boton.onclick === 'function') {
+                    boton.onclick();
+                }
 
-        if (seMovio) {
-
-            const boton = botonActivoActual;
-
-            // Ejecutamos el onclick del botón.
-            if (typeof boton.onclick === 'function') {
-                boton.onclick();
+                omitirProximoClick = boton;
+                timerOmitirClick = setTimeout(limpiarOmitirClick, 400);
             }
         }
 
+        limpiarArrastre();
+        botonInicialArrastre = null;
+        seMovio = false;
+    };
+
+
+    const cancelarArrastre = () => {
+        if (!arrastrando) return;
+
+        arrastrando = false;
+        const botonActualOn = contenedor.querySelector('.on') || botonActivoActual;
+
+        if (botonActualOn) {
+            botonActivoActual = botonActualOn;
+            moverIndicadorA(botonActualOn, escalaNormal);
+        }
+
+        limpiarArrastre();
+        botonInicialArrastre = null;
         seMovio = false;
     };
 
@@ -225,7 +313,23 @@ function crearSliderBotones(
 
     window.addEventListener(
         'touchend',
-        finalizarArrastre
+        () => {
+            ultimoEventoTactil = Date.now();
+            finalizarArrastre();
+        }
+    );
+
+    window.addEventListener(
+        'touchcancel',
+        () => {
+            ultimoEventoTactil = Date.now();
+            cancelarArrastre();
+        }
+    );
+
+    window.addEventListener(
+        'blur',
+        cancelarArrastre
     );
 }
 

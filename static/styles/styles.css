@@ -76,9 +76,11 @@ div:focus {
     font-size: 11px;
 
     padding: 10px 12px;
+    border: 1px solid rgba(255, 255, 255, 0);
     background-color: rgba(255, 255, 255, 0);
     cursor: pointer;
     z-index: 2;
+    transition: color 0.2s ease, transform 0.2s ease;
 }
 
 /* .btn-nav.on{
@@ -98,7 +100,14 @@ div:focus {
     transition: all 0.285s ease;
 }
 
-.btn-nav.on {
+.nav-btns.arrastrando .btn-nav.on {
+    color: rgba(255, 255, 255, 0.5);
+    transform: scale(1);
+    font-weight: 400;
+}
+
+.btn-nav.on,
+.nav-btns.arrastrando .btn-nav.activo-arrastre {
     color: rgba(255, 255, 255, 1);
     border: 1px solid rgba(255, 255, 255, 0);
     transform: scale(1.35);
@@ -176,6 +185,7 @@ div:focus {
     background-color: rgba(255, 255, 255, 0);
     cursor: pointer;
     color: rgba(255, 255, 255, 0.5);
+    transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .btn-on {
@@ -194,12 +204,21 @@ div:focus {
     transition: all 0.2835s ease;
 }
 
-.btn-usdt.on {
+.ustd-btns-compra-venta.arrastrando .btn-usdt.on {
+    color: rgba(255, 255, 255, 0.5);
+    transform: scale(1);
+    font-weight: 400;
+}
+
+.btn-usdt.on,
+.ustd-btns-compra-venta.arrastrando .btn-usdt.activo-arrastre {
     color: rgba(255, 255, 255, 1);
     transform: scale(1.21);
     font-weight: 500;
 }
 
+.btn-nav,
+.nav-btns,
 .btn-usdt,
 .ustd-btns-compra-venta,
 label,
@@ -208,6 +227,11 @@ span {
     -moz-user-select: none;
     -ms-user-select: none;
     user-select: none;
+}
+
+.nav-btns,
+.ustd-btns-compra-venta {
+    touch-action: pan-y;
 }
 
 /* Boton de intercambio convertidor */
